@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tebak Angka PRO</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#141e30,#243b55);
+color:white;
+text-align:center;
+padding:40px;
+}
+
+.card{
+max-width:750px;
+margin:auto;
+background:rgba(255,255,255,0.08);
+padding:35px;
+border-radius:20px;
+}
+
+input,select,button{
+padding:12px;
+font-size:18px;
+margin:6px;
+border:none;
+border-radius:10px;
+}
+
+button{
+cursor:pointer;
+}
+
+#hostArea,#guessArea{
+display:none;
+margin-top:20px;
+}
+
+#startBtn{
+background:#2196f3;
+color:white;
+}
+
+#guessBtn{
+background:#ff1744;
+color:white;
+}
+
+#hint{
+font-size:28px;
+margin-top:20px;
+color:#ffd54f;
+min-height:40px;
+font-weight:bold;
+}
+
+#winner{
+font-size:42px;
+margin-top:20px;
+color:#00e676;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>Game Tebak Angka</h1>
+
+<div id="login">
+
+<input type="text" id="username" placeholder="Nama">
+
+<select id="role">
+<option value="player">Player</option>
+<option value="host">Host</option>
+</select>
+
+<button onclick="join()">Masuk</button>
+
+</div>
+
+<!-- HOST -->
+<div id="hostArea">
+<input type="number" id="secretInput" placeholder="Masukkan angka rahasia">
+<button id="startBtn" onclick="startGame()">START GAME</button>
+</div>
+
+<!-- PLAYER -->
+<div id="guessArea">
+<input type="number" id="guessInput" placeholder="Tebak angka">
+<button id="guessBtn" onclick="guess()">TEBAK</button>
+</div>
+
+<h2 id="hint"></h2>
+<h1 id="winner"></h1>
+
+</div>
+
+<script>
+const ws = new WebSocket("ws://localhost:3000/ws");
+
+let myRole = "";
+
+function join(){
+
+const nama = username.value.trim();
+myRole = role.value;
+
+if(nama===""){
+alert("Isi nama!");
+return;
+}
+
+ws.send(JSON.stringify({
+type:"JOIN",
+username:nama,
+role:myRole
+}));
+
+login.style.display="none";
+
+if(myRole==="host"){
+hostArea.style.display="block";
+hint.innerText="Masukkan angka lalu START";
+}else{
+hint.innerText="Menunggu host memulai game...";
+}
+}
+
+function startGame(){
+
+const angka = secretInput.value;
+
+if(angka===""){
+alert("Masukkan angka rahasia!");
+return;
+}
+
+ws.send(JSON.stringify({
+type:"START_SESSION",
+number:angka
+}));
+
+winner.innerText="";
+hint.innerText="Game dimulai!";
+}
+
+function guess(){
+
+const angka = guessInput.value;
+
+if(angka===""){
+alert("Masukkan angka!");
+return;
+}
+
+ws.send(JSON.stringify({
+type:"GUESS",
+number:angka
+}));
+
+guessInput.value="";
+}
+
+ws.onmessage=(event)=>{
+
+const data = JSON.parse(event.data);
+
+
+// mulai game
+if(data.type==="SESSION_STARTED"){
+
+winner.innerText="";
+
+if(myRole==="player"){
+guessArea.style.display="block";
+hint.innerText="Tebak angka sekarang!";
+}
+
+if(myRole==="host"){
+hint.innerText="Player sedang menebak...";
+}
+
+}
+
+
+// terlalu tinggi / rendah
+if(data.type==="HINT"){
+hint.innerText=data.message;
+}
+
+
+// menang
+if(data.type==="WINNER"){
+
+winner.innerText="🏆 "+data.winner+" MENANG!";
+hint.innerText="Angka benar: "+data.number;
+
+guessArea.style.display="none";
+}
+
+}
+</script>
+
+</body>
+</html>

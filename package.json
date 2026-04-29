@@ -1,0 +1,25 @@
+{
+  "name": "praktikum7-websocket",
+  "version": "1.0.0",
+  "description": "Praktikum 7 WebSocket & AI Testing",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@hono/node-server": "^1.19.14",
+    "@hono/node-ws": "^1.3.0",
+    "hono": "^4.12.15",
+    "ws": "^8.20.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "vitest": "^4.1.5"
+  }
+}
